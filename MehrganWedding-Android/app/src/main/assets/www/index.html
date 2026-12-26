@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e78bb5"><title>مدیریت دعوت‌نامه عروسی</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--pink:#e78bb5;--deep:#a84f7d;--bg:#fff8fb;--card:#fff;--ink:#392a32;--muted:#806d77;--line:#f0dce6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,#f8dce9,#fff);padding:24px 18px 18px;text-align:center;border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0 0 7px;color:var(--deep)}header p{margin:0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;padding:10px;overflow:auto;position:sticky;top:0;background:#fff9;backdrop-filter:blur(8px);z-index:3}
+nav button,.btn{border:0;border-radius:12px;padding:12px 14px;background:#f4e3eb;color:var(--deep);font-weight:bold;font-size:13px;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--pink);color:white}
+main{padding:12px;max-width:760px;margin:auto}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:10px 0;box-shadow:0 5px 18px #8b45620a}
+h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:12px;line-height:1.8}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white;font:inherit;margin:7px 0}
+button{cursor:pointer}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#fff1f6;padding:13px;border-radius:13px;text-align:center}.stat b{display:block;font-size:22px;color:var(--deep)}
+.guest{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.guest:last-child{border:0}
+.guest small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.guest button{padding:8px 10px;border:0;border-radius:9px;background:#f8e6ee;color:var(--deep)}
+.result{padding:16px;border-radius:14px;text-align:center;margin-top:12px;font-weight:bold;line-height:1.9}
+.valid{background:#e8f7ed;color:#176b38}.invalid{background:#fde9e9;color:#9b2424}.special{background:#fff0d7;color:#874d00}
+#cameraBox{width:100%;min-height:180px;border:1px dashed var(--pink);border-radius:14px;display:grid;place-items:center;overflow:hidden;background:#fff}
+#cameraBox video{width:100%;max-height:360px;object-fit:cover}
+.qrimg{width:190px;height:190px;object-fit:contain;display:block;margin:10px auto}
+.hidden{display:none!important}.danger{color:#a52c43}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#f8e6ee;color:#8a4164}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:11px}
+</style></head>
+<body>
+<header><h1>دعوت‌نامه عروسی</h1><p>رضا قناعت‌جو و سپیده فرهادی · ۱۱ دی · تالار مهرگان</p></header>
+<nav>
+<button class="active" data-tab="scan">اسکن QR</button>
+<button data-tab="guests">مهمان‌ها و QRها</button>
+<button data-tab="stats">گزارش ورود</button>
+<button data-tab="backup">پشتیبان‌گیری</button>
+</nav>
+<main>
+<section id="scan" class="panel active">
+<div class="card"><h2>اسکن دعوت‌نامه</h2>
+<p class="muted">برای اسکن، دوربین را باز کن. اگر مرورگر اجازه دسترسی نداد، از گزینه «انتخاب عکس QR» استفاده کن.</p>
+<div id="cameraBox"><span class="muted">دوربین هنوز فعال نشده است</span></div>
+<div class="row" style="margin-top:10px"><button class="btn primary" id="startCam">شروع دوربین</button><button class="btn" id="stopCam">توقف دوربین</button></div>
+<label class="muted" for="photoInput">یا عکس QR را انتخاب کن</label><input id="photoInput" type="file" accept="image/*" capture="environment">
+<div id="scanResult"></div>
+</div>
+</section>
+<section id="guests" class="panel">
+<div class="card"><h2>جست‌وجوی مهمان</h2><input id="search" placeholder="نام مهمان را بنویس..."><div id="guestList"></div></div>
+<div class="card" id="qrCard"><h2>دعوت‌نامه انتخاب‌شده</h2><p class="muted">برای نمایش QR، یک مهمان را از فهرست انتخاب کن.</p><div id="qrDetails"></div></div>
+</section>
+<section id="stats" class="panel">
+<div class="card"><h2>وضعیت ورود</h2><div class="statgrid"><div class="stat"><b id="total">46</b><span>کل مهمان‌ها</span></div><div class="stat"><b id="entered">0</b><span>ورود ثبت‌شده</span></div><div class="stat"><b id="remaining">46</b><span>باقی‌مانده</span></div></div>
+<div class="row" style="margin-top:14px"><button class="btn primary" id="csvBtn">خروجی Excel (CSV)</button><button class="btn" id="resetBtn">پاک‌کردن سوابق ورود</button></div><div id="attendanceList"></div></div>
+</section>
+<section id="backup" class="panel">
+<div class="card"><h2>پشتیبان‌گیری اطلاعات</h2><p class="muted">برای انتقال یا نگهداری سوابق، فایل پشتیبان JSON بگیر. فایل را در جای امن نگه دار.</p>
+<button class="btn primary" id="exportBackup">دریافت پشتیبان</button><label class="muted" for="importBackup">بازیابی پشتیبان</label><input id="importBackup" type="file" accept="application/json">
+<p class="muted danger">توجه: پاک‌کردن داده‌های مرورگر یا حذف برنامه ممکن است سوابق ورود را از بین ببرد؛ مرتب پشتیبان بگیر.</p></div>
+</section>
+</main><footer>نسخه آفلاین محلی · بدون حساب کاربری و بدون ارسال اطلاعات به اینترنت</footer>
+<script>
+const GUESTS = [{"id":1,"name":"حشمت عسکری نژاد","token":"dp0BD6dCJD3R4SOt9nWixA","family":true,"exclusive":false},{"id":2,"name":"عبدالله عسکری نژاد","token":"MPJU5Qd5e5znDA0LdpXZvw","family":true,"exclusive":false},{"id":3,"name":"محمد عسکری نژاد","token":"yPewH5NF_3f_SDAEa4n1tQ","family":true,"exclusive":false},{"id":4,"name":"محمد رضا رشیدی","token":"9awbzjIo6kUoffP3fZHHnA","family":true,"exclusive":false},{"id":5,"name":"روح الله تقی پور","token":"5dNvSD2xigzCjMseX4ZqBg","family":true,"exclusive":false},{"id":6,"name":"ایمان هاشمی","token":"mAoGXMZWvf9UP2RxrIgf3g","family":true,"exclusive":false},{"id":7,"name":"ماه منور خواجه","token":"qh5rxC38enkXYeG0L2klTw","family":true,"exclusive":false},{"id":8,"name":"رضا فرهادی","token":"7DzxgthNP9XXtJGvgFvynQ","family":true,"exclusive":false},{"id":9,"name":"بهرنگ رضایی","token":"r_Hjc7rQxxv-sU9e4mcKIQ","family":true,"exclusive":false},{"id":10,"name":"پرهام روستا","token":"KS0OWyZU1BbIsnxnGICN8g","family":true,"exclusive":false},{"id":11,"name":"ستار فرهادی","token":"D4Q76pZbSfSYILuUidTqqg","family":false,"exclusive":false},{"id":12,"name":"فرشاد فرهادی","token":"Rs09TekzKknfmmjNEbNBFw","family":false,"exclusive":false},{"id":13,"name":"کورش فرهادی","token":"jEP2vJGWRSUrBueD4rz2fQ","family":false,"exclusive":false},{"id":14,"name":"فریدون فرهادی","token":"djMH_6X0vQ6ItDA2K2yUSQ","family":false,"exclusive":false},{"id":15,"name":"غفار فرهادی","token":"fDvf5TIHfrJxZNWNL4KJwQ","family":false,"exclusive":false},{"id":16,"name":"علی مهرکی","token":"MSbSXQIUFgIAOXZB-YfuJw","family":false,"exclusive":false},{"id":17,"name":"جواد گورکانی","token":"JohZjbR-mJrkz7fmxOOoBQ","family":false,"exclusive":false},{"id":18,"name":"ارمان مهرکی","token":"pVCaBLd-h_qTw9EeMGg2nw","family":false,"exclusive":false},{"id":19,"name":"عباس گورکانی","token":"p_242Ka5r9hPSiOWrS0-_A","family":false,"exclusive":false},{"id":20,"name":"احمد گورکانی","token":"UWxBulZREqTgSn2RaG8NhA","family":false,"exclusive":false},{"id":21,"name":"قباد گورکانی","token":"IXoToKysthEW1cLf1gYPsA","family":false,"exclusive":false},{"id":22,"name":"محمد آزادی","token":"Actfz78ZCFkdIxqFjzs54A","family":false,"exclusive":false},{"id":23,"name":"محمد کریمی","token":"5JzHdTrRmzjx2X7-8d5cUA","family":true,"exclusive":false},{"id":24,"name":"کرامت امیر سالاری","token":"lvBpMKYF8tHZWkCogsQ3kw","family":true,"exclusive":false},{"id":25,"name":"فرزاد امیر سالاری","token":"ieoR2bOBBUB4UgD1ED5OrA","family":true,"exclusive":false},{"id":26,"name":"قربان نامداری","token":"Sapp0yPXXyc9sZOoX2cWkw","family":true,"exclusive":false},{"id":27,"name":"ابوذر نامداری","token":"PpvQWksnK7eRFci68UW30Q","family":true,"exclusive":false},{"id":28,"name":"فاطمه عباسی","token":"oLhHxQgDTxvHWKjemQASEw","family":false,"exclusive":true},{"id":29,"name":"فاطمه اسمعیلی","token":"Jw6KaNP0fSnEsC_8wp69xQ","family":true,"exclusive":false},{"id":30,"name":"سلیمان بهزادی فرد","token":"ffcd71lLLt1fX6A3Zxtieg","family":true,"exclusive":false},{"id":31,"name":"فریدون بهزادی فرد","token":"FBEG_Uocv4mVLgyS7ei-mA","family":true,"exclusive":false},{"id":32,"name":"علی بهزادی فرد","token":"te6VUxScuJ766gLeBlrkDg","family":true,"exclusive":false},{"id":33,"name":"مهدی بهزادی فرد","token":"pMKAij0IwL_YNFTOIE85Vw","family":true,"exclusive":false},{"id":34,"name":"نواز خان زاده","token":"RLTNeZ5ltnygAZfNbOONpA","family":true,"exclusive":false},{"id":35,"name":"جواد میمندی","token":"UuWWmf_rvmbh0FERm4_tXA","family":true,"exclusive":false},{"id":36,"name":"عبدالله حیدری","token":"-BKqK7gOGS6log-RKLQzeQ","family":true,"exclusive":false},{"id":37,"name":"روح الله رضایی","token":"rbO18h9t-Yd2x9Z-Qxztqw","family":true,"exclusive":false},{"id":38,"name":"مقدم مهران پور","token":"0ppjCtnMv8a1o3iYO--duQ","family":true,"exclusive":false},{"id":39,"name":"حجت شفیعی","token":"ODCzqgI2RCVhtO0X2ppiiw","family":true,"exclusive":false},{"id":40,"name":"علی اکبر فخری پور","token":"S3GImxhCVojIeIsCygfjNA","family":true,"exclusive":false},{"id":41,"name":"ارمین بهرامغاری","token":"xNvLgWSwKpI3QVpN4VFq8Q","family":false,"exclusive":false},{"id":42,"name":"علی نامداری","token":"1MTzfJ1i456-2Oh1BoLRcw","family":true,"exclusive":false},{"id":43,"name":"قاسم میمندی","token":"lZNTuzxP79R_sUjMm9nocw","family":true,"exclusive":false},{"id":44,"name":"آقای حسینی","token":"nfCw-2cz7ydXhK2YSz5UvA","family":true,"exclusive":false},{"id":45,"name":"اکبر محیط","token":"kQY5DUwXOaoSQCXGkBlmNg","family":true,"exclusive":false},{"id":46,"name":"فرید محیط","token":"el7H6rBdVYGYFsz0CAMh7Q","family":true,"exclusive":true}];
+const STORAGE_KEY = "mehrgan-wedding-attendance-v1";
+let attendance = JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+let stream=null, detector=null, scanLoop=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(attendance));renderStats();renderGuests();}
+function showTab(tab){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===tab));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderGuests(){
+ const q=($("search").value||"").trim().toLowerCase();
+ $("guestList").innerHTML=GUESTS.filter(g=>g.name.toLowerCase().includes(q)).map(g=>`<div class="guest"><div><b>${g.name}</b><small>${g.family?"با خانواده محترم":"تک‌نفره"} ${g.exclusive?' · مهمان اختصاصی':''} ${attendance[g.token]?' · <span class="pill">وارد شده</span>':''}</small></div><button data-id="${g.id}">نمایش QR</button></div>`).join("");
+ $("guestList").querySelectorAll("button").forEach(b=>b.onclick=()=>showQR(+b.dataset.id));
+}
+function showQR(id){
+ const g=GUESTS.find(x=>x.id===id); if(!g)return;
+ $("qrDetails").innerHTML=`<h3 style="text-align:center">${g.name}</h3><img class="qrimg" src="qrs/${String(id).padStart(2,"0")}.png"><p class="muted" style="text-align:center">${g.family?"با خانواده محترم":""} ${g.exclusive?" · مهمان اختصاصی":""}</p><p class="muted" style="text-align:center">کد دعوت اختصاصی ${id}</p><button class="btn" id="printQR">چاپ / ذخیره تصویر QR</button>`;
+ $("printQR").onclick=()=>window.print();
+}
+$("search").addEventListener("input",renderGuests);
+function renderStats(){
+ const n=Object.keys(attendance).length;$("entered").textContent=n;$("remaining").textContent=GUESTS.length-n;
+ $("attendanceList").innerHTML=GUESTS.filter(g=>attendance[g.token]).map(g=>`<div class="guest"><span>${g.name}</span><small>${new Date(attendance[g.token]).toLocaleString("fa-IR")}</small></div>`).join("")||'<p class="muted">هنوز ورودی ثبت نشده است.</p>';
+}
+window.onNativeQrScanned = function(raw){ processToken(raw); };
+function processToken(raw){
+ const token=String(raw||"").trim();const g=GUESTS.find(x=>x.token===token);
+ if(!g){$("scanResult").innerHTML='<div class="result invalid">دعوت‌نامه نامعتبر است<br><small>ورود مجاز نیست</small></div>';return;}
+ if(g.exclusive){$("scanResult").innerHTML=`<div class="result special">${g.name}<br>اینو بنداز بیرون!</div>`;return;}
+ attendance[g.token]=Date.now();save();
+ $("scanResult").innerHTML=`<div class="result valid">دعوت‌نامه معتبر است<br>${g.name}<br><small>ورود ثبت شد</small></div>`;
+}
+async function startCamera(){
+ if(window.AndroidScanner && typeof window.AndroidScanner.scanQR === "function"){window.AndroidScanner.scanQR();return;}
+ if(!("BarcodeDetector" in window)){alert("این مرورگر اسکن مستقیم QR را پشتیبانی نمی‌کند. از انتخاب عکس QR استفاده کن یا Chrome به‌روز را امتحان کن.");return;}
+ try{
+ detector=new BarcodeDetector({formats:["qr_code"]});
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+ $("cameraBox").innerHTML="";const video=document.createElement("video");video.autoplay=true;video.playsInline=true;video.srcObject=stream;$("cameraBox").appendChild(video);await video.play();
+ const tick=async()=>{if(!stream)return;try{const codes=await detector.detect(video);if(codes.length){processToken(codes[0].rawValue);stopCamera();return;}}catch(e){}scanLoop=requestAnimationFrame(tick);};tick();
+ }catch(e){alert("دسترسی دوربین ممکن نشد. از انتخاب عکس QR استفاده کن.");}
+}
+function stopCamera(){if(scanLoop)cancelAnimationFrame(scanLoop);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}$("cameraBox").innerHTML='<span class="muted">دوربین متوقف شد</span>';}
+$("startCam").onclick=startCamera;$("stopCam").onclick=stopCamera;
+$("photoInput").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(!("BarcodeDetector" in window)){alert("مرورگر شما تشخیص QR از عکس را پشتیبانی نمی‌کند.");return;}
+ try{const bitmap=await createImageBitmap(file);const d=new BarcodeDetector({formats:["qr_code"]});const found=await d.detect(bitmap);if(found.length)processToken(found[0].rawValue);else $("scanResult").innerHTML='<div class="result invalid">QR در تصویر پیدا نشد.</div>';}catch(err){alert("خواندن تصویر ناموفق بود.");}
+ e.target.value="";
+};
+$("csvBtn").onclick=()=>{
+ const rows=[["نام مهمان","وضعیت ورود","زمان ورود"],...GUESTS.map(g=>[g.name,attendance[g.token]?"وارد شده":"وارد نشده",attendance[g.token]?new Date(attendance[g.token]).toLocaleString("fa-IR"):""])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+ download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"گزارش-ورود-مهمانان.csv");
+};
+$("resetBtn").onclick=()=>{if(confirm("همه سوابق ورود پاک شود؟")){attendance={};save();}};
+$("exportBackup").onclick=()=>download(new Blob([JSON.stringify({version:1,attendance},null,2)],{type:"application/json"}),"backup-mehrgan.json");
+$("importBackup").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.attendance||typeof d.attendance!=="object")throw 0;attendance=d.attendance;save();alert("پشتیبان بازیابی شد.");}catch(x){alert("فایل پشتیبان معتبر نیست.");}e.target.value="";};
+function download(blob,name){const a=document.createElement("a");const u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+renderGuests();renderStats();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
